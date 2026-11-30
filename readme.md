@@ -1348,7 +1348,7 @@ print(fitted_model.summary())
     Model:                          Logit   Df Residuals:                     2139
     Method:                           MLE   Df Model:                            9
     Date:                Mon, 30 Nov 2026   Pseudo R-squ.:                  0.2000
-    Time:                        14:39:15   Log-Likelihood:                -869.32
+    Time:                        14:45:33   Log-Likelihood:                -869.32
     converged:                      False   LL-Null:                       -1086.6
     Covariance Type:            nonrobust   LLR p-value:                 5.551e-88
     ============================================================================================
@@ -1452,7 +1452,7 @@ print(fitted_model_2.summary())
     Model:                          Logit   Df Residuals:                     2099
     Method:                           MLE   Df Model:                            8
     Date:                Mon, 30 Nov 2026   Pseudo R-squ.:                  0.1930
-    Time:                        14:39:16   Log-Likelihood:                -869.32
+    Time:                        14:45:33   Log-Likelihood:                -869.32
     converged:                       True   LL-Null:                       -1077.2
     Covariance Type:            nonrobust   LLR p-value:                 8.077e-85
     ============================================================================================
