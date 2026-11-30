@@ -1,0 +1,401 @@
+---
+title: "Final Project"
+author: "Helena Tjahjadi"
+format: gfm
+execute: 
+  warning: false
+  message: false
+  errors: false
+jupyter: python3
+---
+
+# Introduction
+
+For this project, I will be using mortality data published by the National Park Service (NPS). The dataset contains information about reported deaths in national parks and other NPS sites from 2007 to February 2026.
+
+# Data
+
+```{python}
+import pandas as pd
+
+data = pd.read_csv("C:/Users/helen/Documents/01_Education/ND_MSBA/Mod_2.Data_Wrangling/Final_Project/Data.csv")
+
+data.head()
+```
+
+```{python}
+data.shape
+```
+
+```{python}
+data.info()
+```
+
+```{python}
+data.describe
+```
+
+```{python}
+data.isna().sum()
+```
+
+Immediately, the biggest issue I noticed is the large number of null values in the ID column. Given that the ID column is supposedly the unique identifier for the row, this presents a challenge to fix during cleaning. 
+
+```{python}
+data.nunique(dropna = False)
+```
+
+```{python}
+data.columns.tolist()
+```
+
+```{python}
+data['ID'].value_counts(dropna = False)
+```
+
+```{python}
+data['Incident Date'].value_counts(dropna = False)
+```
+
+```{python}
+data['Park Name'].value_counts(dropna = False)
+```
+
+```{python}
+data['Cause of Death'].value_counts()
+```
+
+```{python}
+data['Cause of Death Group \n(Used in the NPS Mortality Dashboard) '].value_counts(dropna = False)
+```
+
+```{python}
+data['Intent'].value_counts(dropna = False)
+```
+
+```{python}
+data['Outcome'].value_counts(dropna = False)
+```
+
+```{python}
+data['Sex'].value_counts(dropna = False)
+```
+
+```{python}
+data['AgeRange'].value_counts(dropna = False)
+```
+
+```{python}
+data['Activity'].value_counts(dropna = False)
+```
+
+By going through the value counts of each column, I noticed that some columns contain missing values under different labels, such as "Not Reported" or "Undetermined". 
+
+Additionally, some column values contain inconsistencies in capitalization and spacing, resulting in the same category being recorded as multiple different values (e.g. "Fatal Injury" and "Fatal injury"). 
+
+Next, I wanted to check for duplicate records in the dataset.
+```{python}
+data.duplicated().sum()
+```
+
+```{python}
+data[data.duplicated(keep = False)]
+```
+
+Because the ID column (unique identifier) contains many missing values, I cannot automatically assume that rows flagged as duplicates are actually errors. 
+
+Since each row represents a reported death, it is possible for two different people to have identical recorded information, especially if they died in the same incident.
+
+Therefore, next, I wanted to investigate the ID column further. 
+
+```{python}
+data['ID'].is_unique
+```
+
+```{python}
+data['ID'].isna().sum()
+```
+
+```{python}
+data['ID'].value_counts().head(15)
+```
+
+From the analysis above, I can see that 215 rows have 'LNT' as their ID, which doesn't prepresent a unique ID number. 
+
+Finally, I wanted to examine the Incident Date column.
+
+```{python}
+data['Incident Date'].dtype
+```
+
+```{python}
+data['Incident Date'].min()
+```
+
+```{python}
+data['Incident Date'].max()
+```
+
+Since the 'Incident Date' column is a string type, it will have to be converted into a datetime object during cleaning. 
+
+# Data Cleaning
+
+To avoid messing with the original dataset, I created a copy so that I can make changes without affecting the raw data.
+
+```{python}
+data_clean = data.copy()
+```
+
+Firstly, for ease of further analysis, I wanted to change the column names to remove spaces and shorten unnecessarily long headings.
+```{python}
+data_clean.columns = [
+    "ID", "Incident_Date", "Park_Name", "Cause_of_Death",
+    "Cause_of_Death_Group", "Intent", "Outcome",
+    "Sex", "AgeRange", "Activity"
+]
+
+data_clean.head()
+```
+
+Next, as observed in the data analysis above, some column values contain inconsistencies in capitalization and spacing. Therefore, I decided to strip the column values to get rid of any spaces before or after the text. 
+```{python}
+for col in data_clean.columns:
+    data_clean[col] = data_clean[col].str.strip()
+```
+
+Then, to tackle the inconsistent capitalization, I replaced value names to be consistent across their column.
+```{python}
+data_clean['Outcome'] = data_clean['Outcome'].replace({
+    'Fatal injury': 'Fatal Injury'
+})
+
+data_clean['Outcome'].value_counts()
+```
+
+```{python}
+data_clean['Cause_of_Death'] = data_clean['Cause_of_Death'].replace({
+    'Poisoning - drugs': 'Poisoning - Drugs',
+    'Lightning strike': 'Lightning Strike',
+    'Fire/burn': 'Fire/Burn',
+    'Horseback riding Incident': 'Horseback riding incident',
+    'Widlife incident': 'Wildlife Incident'
+})
+
+data_clean['Cause_of_Death'].value_counts()
+```
+
+```{python}
+data_clean['Activity'] = data_clean['Activity'].replace({
+    'Illegal activity': 'Illegal Activity',
+    'Base jumping': 'Base Jumping'
+})
+
+data_clean['Activity'].value_counts()
+```
+
+
+Next, I converted the 'Incident Date' column into datetime format.
+```{python}
+data_clean['Incident_Date'] = pd.to_datetime(data_clean['Incident_Date'])
+```
+
+For ease of analysis, I also created 2 new columns representing the year and month extracted from the 'Incident Date' column.
+```{python}
+data_clean['Year'] = data_clean['Incident_Date'].dt.year
+
+data_clean['Month'] = data_clean['Incident_Date'].dt.month
+
+data_clean.head()
+```
+
+```{python}
+data_clean.info()
+```
+
+```{python}
+data_clean.head()
+```
+
+```{python}
+data_clean['ID'].value_counts()
+```
+I decided not to remove the potential duplicates we flagged earlier. This is because we don't have enough information on whether or not they are actual duplicate information, or if multiple people traveled and died together at the national parks. 
+
+# Analysis
+
+```{python}
+data_clean
+```
+
+The online documentation for this dataset shares that the data from years 2014-2019 is the most recent and validated, which ensures the accuracy of the data. Therefore, my analysis will be focused on this time period. 
+
+```{python}
+data_analysis = data_clean[
+    (data_clean['Year'] >= 2014) & (data_clean['Year'] <= 2019)
+].copy()
+
+data_analysis.shape
+```
+
+```{python}
+data_analysis.head()
+```
+
+```{python}
+data_analysis.tail()
+```
+
+```{python}
+data_analysis.duplicated().sum()
+```
+
+```{python}
+data_analysis[data_analysis.duplicated(keep = False)]
+```
+
+1. What is the leading cause of death in national parks?
+
+```{python}
+data_analysis['Cause_of_Death_Group'].value_counts()
+```
+
+```{python}
+data_analysis['Cause_of_Death'].value_counts()
+```
+
+```{python}
+from plotnine import *
+
+g_1 = (
+    ggplot(data_analysis, aes(x="Cause_of_Death_Group"))
+    + geom_bar(fill = "steelblue")
+    + coord_flip()
+    + scale_y_continuous(expand=(0.0, 0.0))
+    + theme_bw()
+    + labs(title="Causes of Death in National Parks (2014–2019)",
+           x="Cause of Death",
+           y="Number of Deaths")
+)
+g_1
+```
+
+As shown above, the leading cause of death in national parks is Suicide, followed by Motor Vehicle Crash, and Drowning. 
+
+2. Which national park has the highest number of deaths?
+
+```{python}
+data_analysis['Park_Name'].value_counts()
+```
+
+```{python}
+top_parks = data_analysis['Park_Name'].value_counts().head(15).reset_index()
+
+top_parks
+```
+
+```{python}
+g_2 = (
+    ggplot(top_parks, aes(x="reorder(Park_Name, count)", y="count"))
+    + geom_col(fill="steelblue")
+    + coord_flip()
+    + theme_bw()
+    + labs(title="National Parks with the Most Deaths (2014–2019)",
+           x="National Park",
+           y="Number of Deaths")
+)
+g_2
+```
+Lake Mead National Recreation Area, Grand Canyon National Park, and Yosemite National Park have the highest number of deaths in 2014-2019. 
+
+3. What is the leading cause of death at each national park?
+```{python}
+cause_per_park = data_analysis.groupby('Park_Name')['Cause_of_Death_Group'].value_counts().reset_index(name='Deaths')
+
+cause_per_park
+```
+
+```{python}
+cause_per_park = cause_per_park.sort_values(by = 'Deaths', ascending = False).drop_duplicates(subset='Park_Name')
+
+cause_per_park
+```
+
+```{python}
+cause_per_park.head(15)
+```
+As seen above, the leading cause of death at Natchez Trace Parkway is Motor Vehicle Crash, and the leading cause of death atGolden Gate National Park is Suicide.
+
+```{python}
+lake_mead = cause_per_park[cause_per_park['Park_Name'] == 'Lake Mead National Recreation Area']
+
+lake_mead
+```
+Lake Mead National Recreation Area, which was our National Park with the highest number of deaths, has Drowning as its leading cause of death. This makes sense given that it is a large body of water. 
+
+
+```{python}
+grand_canyon = cause_per_park[cause_per_park['Park_Name'] == 'Grand Canyon National Park']
+
+grand_canyon
+```
+The leading cause of death at Grand Canyon National Park, which was the National Park with the second highest number of deaths, is Medical - Not during physical activity. This means that the most common cause of death was related to medical conditions rather than accidents or injuries.
+
+Considering the park has reasonably dangerous terrain and steep falls, I found this rather interesting. 
+
+Therefore, for my last question, I wanted to investigate medical related deaths further.
+
+4. Are people of a certain age group or sex more lkely to die from medical related causes in national parks?
+
+```{python}
+import statsmodels.api as sm
+```
+
+```{python}
+data_analysis['Intent'].value_counts()
+```
+
+First, I created a new column 'Medical' that contains binary information on whether or not the 'Intent' column value was 'Medical'. 
+```{python}
+data_analysis['Medical'] = (data_analysis['Intent'] == 'Medical').astype(int)
+
+data_analysis['Medical']
+```
+
+Next, I ran the logistic regression model to see if there is a relationship between age range and sex with medical related deaths.
+```{python}
+model = sm.formula.logit('Medical ~ AgeRange + Sex', data = data_analysis)
+fitted_model = model.fit()
+
+fitted_model.summary()
+```
+Immediately, I noticed the extraordinarily high standard errors for all AgeRange variables. This is likely an error, so I decided to investigate the AgeRange column further.
+
+```{python}
+data_analysis['AgeRange'].value_counts()
+```
+
+```{python}
+pd.crosstab(data_analysis['AgeRange'], data_analysis['Medical'])
+```
+As shown above, the AgeRange value 0-14 has 0 medical related deaths, which is likely the cause of the high standard error. To go around this, I decided to simply remove the 0-14 age range from the dataset. 
+
+```{python}
+data_analysis_new = data_analysis[data_analysis['AgeRange'] != '0-14'].copy()
+
+data_analysis_new['AgeRange'].value_counts()
+```
+
+```{python}
+model_2 = sm.formula.logit('Medical ~ AgeRange + Sex', data = data_analysis_new)
+fitted_model_2 = model_2.fit()
+
+fitted_model_2.summary()
+```
+
+After rerunning the model without the 0-14 age range, we can see that the standard error problem from earlier is no longer present. 
+
+Additionally, we can see that as the age range goes up, the coefficients also increase. This means that older people are more likely to die from medical related causes in national parks.
+
+As for sex, the coefficient for Male is positive, which means that males are more likely to die from medical related causes in national parks than females, but because the p value is fairly large (>0.05), this result is not statistically significant.
+
+In conclusion, older people are more likely to die from medical causes, while sex doesn't have a big effect on the likelihood of dying from medical causes in national parks.
