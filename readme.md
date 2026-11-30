@@ -665,6 +665,34 @@ data_clean['Activity'].value_counts()
     Caving                          1
     Name: count, dtype: int64
 
+Then, as observed in the initial analysis above, some columns contain
+missing values under different labels, such as “Not Reported” or
+“Undetermined”. In this dataset, a dataset is not equivalent to a null.
+For example, an undetermined cause of death just means that they were
+unable to pinpoint what the cause was, and that itself is useful
+information.
+
+Therefore, I decided to replace just the “Not Reported” values with
+nulls for consistency.
+
+``` python
+import numpy as np
+
+missing_cols = ['Park_Name', 'Intent', 'Outcome', 'Sex', 'AgeRange', 'Activity']
+
+data_clean[missing_cols] = data_clean[missing_cols].replace('Not Reported', np.nan)
+
+data_clean[missing_cols].isna().sum()
+```
+
+    Park_Name      5
+    Intent         0
+    Outcome        0
+    Sex          372
+    AgeRange     773
+    Activity     962
+    dtype: int64
+
 Next, I converted the ‘Incident Date’ column into datetime format.
 
 ``` python
@@ -720,9 +748,9 @@ data_clean.head()
 
 |  | ID | Incident_Date | Park_Name | Cause_of_Death | Cause_of_Death_Group | Intent | Outcome | Sex | AgeRange | Activity | Year | Month |
 |----|----|----|----|----|----|----|----|----|----|----|----|----|
-| 0 | 1654 | 2007-01-01 | Glen Canyon National Recreation Area | Undetermined | Undetermined | Undetermined | Fatal Injury | Male | 65+ | Not Reported | 2007 | 1 |
-| 1 | 1812 | 2007-01-22 | Golden Gate National Recreation Area | Drowning | Drowning | Unintentional | Fatal Injury | Male | Not Reported | Vessel Related | 2007 | 1 |
-| 2 | 1813 | 2007-01-22 | Golden Gate National Recreation Area | Undetermined | Undetermined | Undetermined | Fatal Injury | Male | Not Reported | Vessel Related | 2007 | 1 |
+| 0 | 1654 | 2007-01-01 | Glen Canyon National Recreation Area | Undetermined | Undetermined | Undetermined | Fatal Injury | Male | 65+ | NaN | 2007 | 1 |
+| 1 | 1812 | 2007-01-22 | Golden Gate National Recreation Area | Drowning | Drowning | Unintentional | Fatal Injury | Male | NaN | Vessel Related | 2007 | 1 |
+| 2 | 1813 | 2007-01-22 | Golden Gate National Recreation Area | Undetermined | Undetermined | Undetermined | Fatal Injury | Male | NaN | Vessel Related | 2007 | 1 |
 | 3 | NaN | 2007-01-29 | Natchez Trace Parkway | Motor Vehicle Crash | Motor Vehicle Crash | Unintentional | Fatal Injury | Female | 15-24 | Driving | 2007 | 1 |
 | 4 | NaN | 2007-01-29 | Natchez Trace Parkway | Motor Vehicle Crash | Motor Vehicle Crash | Unintentional | Fatal Injury | Female | 45-54 | Driving | 2007 | 1 |
 
@@ -739,18 +767,18 @@ data_clean.info()
     ---  ------                --------------  -----         
      0   ID                    2235 non-null   str           
      1   Incident_Date         4931 non-null   datetime64[us]
-     2   Park_Name             4931 non-null   str           
+     2   Park_Name             4926 non-null   str           
      3   Cause_of_Death        4931 non-null   str           
      4   Cause_of_Death_Group  4931 non-null   str           
      5   Intent                4931 non-null   str           
      6   Outcome               4931 non-null   str           
-     7   Sex                   4931 non-null   str           
-     8   AgeRange              4931 non-null   str           
-     9   Activity              4931 non-null   str           
+     7   Sex                   4559 non-null   str           
+     8   AgeRange              4158 non-null   str           
+     9   Activity              3969 non-null   str           
      10  Year                  4931 non-null   int32         
      11  Month                 4931 non-null   int32         
     dtypes: datetime64[us](1), int32(2), str(9)
-    memory usage: 918.7 KB
+    memory usage: 894.6 KB
 
 ``` python
 data_clean['ID'].value_counts()
@@ -796,17 +824,17 @@ data_clean
 
 |  | ID | Incident_Date | Park_Name | Cause_of_Death | Cause_of_Death_Group | Intent | Outcome | Sex | AgeRange | Activity | Year | Month |
 |----|----|----|----|----|----|----|----|----|----|----|----|----|
-| 0 | 1654 | 2007-01-01 | Glen Canyon National Recreation Area | Undetermined | Undetermined | Undetermined | Fatal Injury | Male | 65+ | Not Reported | 2007 | 1 |
-| 1 | 1812 | 2007-01-22 | Golden Gate National Recreation Area | Drowning | Drowning | Unintentional | Fatal Injury | Male | Not Reported | Vessel Related | 2007 | 1 |
-| 2 | 1813 | 2007-01-22 | Golden Gate National Recreation Area | Undetermined | Undetermined | Undetermined | Fatal Injury | Male | Not Reported | Vessel Related | 2007 | 1 |
+| 0 | 1654 | 2007-01-01 | Glen Canyon National Recreation Area | Undetermined | Undetermined | Undetermined | Fatal Injury | Male | 65+ | NaN | 2007 | 1 |
+| 1 | 1812 | 2007-01-22 | Golden Gate National Recreation Area | Drowning | Drowning | Unintentional | Fatal Injury | Male | NaN | Vessel Related | 2007 | 1 |
+| 2 | 1813 | 2007-01-22 | Golden Gate National Recreation Area | Undetermined | Undetermined | Undetermined | Fatal Injury | Male | NaN | Vessel Related | 2007 | 1 |
 | 3 | NaN | 2007-01-29 | Natchez Trace Parkway | Motor Vehicle Crash | Motor Vehicle Crash | Unintentional | Fatal Injury | Female | 15-24 | Driving | 2007 | 1 |
 | 4 | NaN | 2007-01-29 | Natchez Trace Parkway | Motor Vehicle Crash | Motor Vehicle Crash | Unintentional | Fatal Injury | Female | 45-54 | Driving | 2007 | 1 |
 | ... | ... | ... | ... | ... | ... | ... | ... | ... | ... | ... | ... | ... |
-| 4926 | LNT | 2026-02-19 | Grand Canyon National Park | Undetermined | Undetermined | Undetermined | Fatal Injury | Male | 25-34 | Not Reported | 2026 | 2 |
-| 4927 | LNT | 2026-02-19 | Grand Canyon National Park | Undetermined | Undetermined | Undetermined | Fatal Injury | Not Reported | Not Reported | Not Reported | 2026 | 2 |
-| 4928 | LNT | 2026-02-19 | New River Gorge National Park & Preserve | Undetermined | Undetermined | Undetermined | Fatal Injury | Not Reported | Not Reported | Not Reported | 2026 | 2 |
-| 4929 | LNT | 2026-02-20 | Manassas National Battlefield Park | Undetermined | Undetermined | Undetermined | Fatal Injury | Not Reported | Not Reported | Not Reported | 2026 | 2 |
-| 4930 | LNT | 2026-02-20 | Chickamauga & Chattanooga National Military Park | Undetermined | Undetermined | Undetermined | Fatal Injury | Female | Not Reported | Not Reported | 2026 | 2 |
+| 4926 | LNT | 2026-02-19 | Grand Canyon National Park | Undetermined | Undetermined | Undetermined | Fatal Injury | Male | 25-34 | NaN | 2026 | 2 |
+| 4927 | LNT | 2026-02-19 | Grand Canyon National Park | Undetermined | Undetermined | Undetermined | Fatal Injury | NaN | NaN | NaN | 2026 | 2 |
+| 4928 | LNT | 2026-02-19 | New River Gorge National Park & Preserve | Undetermined | Undetermined | Undetermined | Fatal Injury | NaN | NaN | NaN | 2026 | 2 |
+| 4929 | LNT | 2026-02-20 | Manassas National Battlefield Park | Undetermined | Undetermined | Undetermined | Fatal Injury | NaN | NaN | NaN | 2026 | 2 |
+| 4930 | LNT | 2026-02-20 | Chickamauga & Chattanooga National Military Park | Undetermined | Undetermined | Undetermined | Fatal Injury | Female | NaN | NaN | 2026 | 2 |
 
 <p>4931 rows × 12 columns</p>
 </div>
@@ -929,8 +957,8 @@ data_analysis[data_analysis.duplicated(keep = False)]
 | 1827 | NaN | 2016-04-29 | Natchez Trace Parkway | Motor Vehicle Crash | Motor Vehicle Crash | Unintentional | Fatal Injury | Male | 65+ | Driving | 2016 | 4 |
 | 2205 | NaN | 2017-05-15 | Suitland | Motor Vehicle Crash | Motor Vehicle Crash | Unintentional | Fatal Injury | Male | 15-24 | Driving | 2017 | 5 |
 | 2207 | NaN | 2017-05-15 | Suitland | Motor Vehicle Crash | Motor Vehicle Crash | Unintentional | Fatal Injury | Male | 15-24 | Driving | 2017 | 5 |
-| 2732 | NaN | 2018-08-14 | Lake Mead National Recreation Area | Motor Vehicle Crash | Motor Vehicle Crash | Unintentional | Fatal Injury | Not Reported | Not Reported | Driving | 2018 | 8 |
-| 2733 | NaN | 2018-08-14 | Lake Mead National Recreation Area | Motor Vehicle Crash | Motor Vehicle Crash | Unintentional | Fatal Injury | Not Reported | Not Reported | Driving | 2018 | 8 |
+| 2732 | NaN | 2018-08-14 | Lake Mead National Recreation Area | Motor Vehicle Crash | Motor Vehicle Crash | Unintentional | Fatal Injury | NaN | NaN | Driving | 2018 | 8 |
+| 2733 | NaN | 2018-08-14 | Lake Mead National Recreation Area | Motor Vehicle Crash | Motor Vehicle Crash | Unintentional | Fatal Injury | NaN | NaN | Driving | 2018 | 8 |
 | 2776 | NaN | 2018-09-17 | Great Smoky Mountains National Park | Motor Vehicle Crash | Motor Vehicle Crash | Unintentional | Fatal Injury | Female | 45-54 | Driving | 2018 | 9 |
 | 2777 | NaN | 2018-09-17 | Great Smoky Mountains National Park | Motor Vehicle Crash | Motor Vehicle Crash | Unintentional | Fatal Injury | Female | 45-54 | Driving | 2018 | 9 |
 | 3093 | NaN | 2019-07-16 | Grand Teton National Park | Motor Vehicle Crash | Motor Vehicle Crash | Unintentional | Fatal Injury | Female | 65+ | Driving | 2019 | 7 |
@@ -1024,7 +1052,7 @@ g_1
 ```
 
 <img
-src="national_park_deaths_files/figure-commonmark/cell-45-output-1.png"
+src="national_park_deaths_files/figure-commonmark/cell-46-output-1.png"
 width="336" height="240" />
 
 As shown above, the leading cause of death in national parks is Suicide,
@@ -1103,7 +1131,7 @@ g_2
 ```
 
 <img
-src="national_park_deaths_files/figure-commonmark/cell-48-output-1.png"
+src="national_park_deaths_files/figure-commonmark/cell-49-output-1.png"
 width="336" height="240" />
 
 Lake Mead National Recreation Area, Grand Canyon National Park, and
@@ -1340,31 +1368,29 @@ print(fitted_model.summary())
 ```
 
     Warning: Maximum number of iterations has been exceeded.
-             Current function value: 0.404525
+             Current function value: 0.417179
              Iterations: 35
                                Logit Regression Results                           
     ==============================================================================
-    Dep. Variable:                Medical   No. Observations:                 2149
-    Model:                          Logit   Df Residuals:                     2139
-    Method:                           MLE   Df Model:                            9
-    Date:                Mon, 30 Nov 2026   Pseudo R-squ.:                  0.2000
-    Time:                        14:45:33   Log-Likelihood:                -869.32
-    converged:                      False   LL-Null:                       -1086.6
-    Covariance Type:            nonrobust   LLR p-value:                 5.551e-88
-    ============================================================================================
-                                   coef    std err          z      P>|z|      [0.025      0.975]
-    --------------------------------------------------------------------------------------------
-    Intercept                  -19.9815   3221.191     -0.006      0.995   -6333.399    6293.436
-    AgeRange[T.15-24]           15.2722   3221.191      0.005      0.996   -6298.146    6328.690
-    AgeRange[T.25-34]           16.4069   3221.191      0.005      0.996   -6297.011    6329.825
-    AgeRange[T.35-44]           17.6962   3221.191      0.005      0.996   -6295.722    6331.114
-    AgeRange[T.45-54]           18.5093   3221.191      0.006      0.995   -6294.909    6331.927
-    AgeRange[T.55-64]           19.1251   3221.191      0.006      0.995   -6294.293    6332.543
-    AgeRange[T.65+]             19.7406   3221.191      0.006      0.995   -6293.677    6333.158
-    AgeRange[T.Not Reported]    17.1880   3221.191      0.005      0.996   -6296.230    6330.606
-    Sex[T.Male]                  0.1612      0.155      1.039      0.299      -0.143       0.465
-    Sex[T.Not Reported]         -0.1243      0.835     -0.149      0.882      -1.761       1.512
-    ============================================================================================
+    Dep. Variable:                Medical   No. Observations:                 2003
+    Model:                          Logit   Df Residuals:                     1995
+    Method:                           MLE   Df Model:                            7
+    Date:                Mon, 30 Nov 2026   Pseudo R-squ.:                  0.1969
+    Time:                        15:02:18   Log-Likelihood:                -835.61
+    converged:                      False   LL-Null:                       -1040.4
+    Covariance Type:            nonrobust   LLR p-value:                 2.019e-84
+    =====================================================================================
+                            coef    std err          z      P>|z|      [0.025      0.975]
+    -------------------------------------------------------------------------------------
+    Intercept           -20.1725   3547.028     -0.006      0.995   -6972.219    6931.874
+    AgeRange[T.15-24]    15.4653   3547.028      0.004      0.997   -6936.582    6967.512
+    AgeRange[T.25-34]    16.5998   3547.028      0.005      0.996   -6935.447    6968.647
+    AgeRange[T.35-44]    17.8892   3547.028      0.005      0.996   -6934.158    6969.936
+    AgeRange[T.45-54]    18.7022   3547.028      0.005      0.996   -6933.345    6970.749
+    AgeRange[T.55-64]    19.3181   3547.028      0.005      0.996   -6932.729    6971.365
+    AgeRange[T.65+]      19.9336   3547.028      0.006      0.996   -6932.113    6971.981
+    Sex[T.Male]           0.1589      0.157      1.013      0.311      -0.148       0.466
+    =====================================================================================
 
 Immediately, I noticed the extraordinarily high standard errors for all
 AgeRange variables. This is likely an error, so I decided to investigate
@@ -1375,14 +1401,13 @@ data_analysis['AgeRange'].value_counts()
 ```
 
     AgeRange
-    65+             431
-    55-64           371
-    45-54           314
-    15-24           294
-    25-34           292
-    35-44           260
-    Not Reported    146
-    0-14             41
+    65+      431
+    55-64    371
+    45-54    314
+    15-24    294
+    25-34    292
+    35-44    260
+    0-14      41
     Name: count, dtype: int64
 
 ``` python
@@ -1402,17 +1427,16 @@ pd.crosstab(data_analysis['AgeRange'], data_analysis['Medical'])
     }
 </style>
 
-| Medical      | 0   | 1   |
-|--------------|-----|-----|
-| AgeRange     |     |     |
-| 0-14         | 41  | 0   |
-| 15-24        | 291 | 3   |
-| 25-34        | 283 | 9   |
-| 35-44        | 233 | 27  |
-| 45-54        | 249 | 65  |
-| 55-64        | 250 | 121 |
-| 65+          | 227 | 204 |
-| Not Reported | 137 | 9   |
+| Medical  | 0   | 1   |
+|----------|-----|-----|
+| AgeRange |     |     |
+| 0-14     | 41  | 0   |
+| 15-24    | 291 | 3   |
+| 25-34    | 283 | 9   |
+| 35-44    | 233 | 27  |
+| 45-54    | 249 | 65  |
+| 55-64    | 250 | 121 |
+| 65+      | 227 | 204 |
 
 </div>
 
@@ -1427,13 +1451,12 @@ data_analysis_new['AgeRange'].value_counts()
 ```
 
     AgeRange
-    65+             431
-    55-64           371
-    45-54           314
-    15-24           294
-    25-34           292
-    35-44           260
-    Not Reported    146
+    65+      431
+    55-64    371
+    45-54    314
+    15-24    294
+    25-34    292
+    35-44    260
     Name: count, dtype: int64
 
 ``` python
@@ -1444,30 +1467,28 @@ print(fitted_model_2.summary())
 ```
 
     Optimization terminated successfully.
-             Current function value: 0.412393
+             Current function value: 0.425896
              Iterations 9
                                Logit Regression Results                           
     ==============================================================================
-    Dep. Variable:                Medical   No. Observations:                 2108
-    Model:                          Logit   Df Residuals:                     2099
-    Method:                           MLE   Df Model:                            8
-    Date:                Mon, 30 Nov 2026   Pseudo R-squ.:                  0.1930
-    Time:                        14:45:33   Log-Likelihood:                -869.32
-    converged:                       True   LL-Null:                       -1077.2
-    Covariance Type:            nonrobust   LLR p-value:                 8.077e-85
-    ============================================================================================
-                                   coef    std err          z      P>|z|      [0.025      0.975]
-    --------------------------------------------------------------------------------------------
-    Intercept                   -4.7092      0.595     -7.915      0.000      -5.875      -3.543
-    AgeRange[T.25-34]            1.1347      0.672      1.689      0.091      -0.182       2.452
-    AgeRange[T.35-44]            2.4240      0.615      3.942      0.000       1.219       3.629
-    AgeRange[T.45-54]            3.2370      0.597      5.424      0.000       2.067       4.407
-    AgeRange[T.55-64]            3.8529      0.591      6.521      0.000       2.695       5.011
-    AgeRange[T.65+]              4.4683      0.588      7.595      0.000       3.315       5.621
-    AgeRange[T.Not Reported]     1.9157      0.700      2.738      0.006       0.544       3.287
-    Sex[T.Male]                  0.1612      0.155      1.039      0.299      -0.143       0.465
-    Sex[T.Not Reported]         -0.1243      0.835     -0.149      0.882      -1.761       1.512
-    ============================================================================================
+    Dep. Variable:                Medical   No. Observations:                 1962
+    Model:                          Logit   Df Residuals:                     1955
+    Method:                           MLE   Df Model:                            6
+    Date:                Mon, 30 Nov 2026   Pseudo R-squ.:                  0.1891
+    Time:                        15:02:18   Log-Likelihood:                -835.61
+    converged:                       True   LL-Null:                       -1030.4
+    Covariance Type:            nonrobust   LLR p-value:                 4.654e-81
+    =====================================================================================
+                            coef    std err          z      P>|z|      [0.025      0.975]
+    -------------------------------------------------------------------------------------
+    Intercept            -4.7072      0.595     -7.908      0.000      -5.874      -3.541
+    AgeRange[T.25-34]     1.1345      0.672      1.688      0.091      -0.182       2.452
+    AgeRange[T.35-44]     2.4239      0.615      3.942      0.000       1.219       3.629
+    AgeRange[T.45-54]     3.2370      0.597      5.423      0.000       2.067       4.407
+    AgeRange[T.55-64]     3.8528      0.591      6.521      0.000       2.695       5.011
+    AgeRange[T.65+]       4.4683      0.588      7.595      0.000       3.315       5.621
+    Sex[T.Male]           0.1589      0.157      1.013      0.311      -0.148       0.466
+    =====================================================================================
 
 After rerunning the model without the 0-14 age range, we can see that
 the standard error problem from earlier is no longer present.

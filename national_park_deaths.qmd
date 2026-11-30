@@ -194,6 +194,18 @@ data_clean['Activity'] = data_clean['Activity'].replace({
 data_clean['Activity'].value_counts()
 ```
 
+Then, as observed in the initial analysis above, some columns contain missing values under different labels, such as "Not Reported" or "Undetermined". In this dataset, a dataset is not equivalent to a null. For example, an undetermined cause of death just means that they were unable to pinpoint what the cause was, and that itself is useful information. 
+
+Therefore, I decided to replace just the "Not Reported" values with nulls for consistency.
+```{python}
+import numpy as np
+
+missing_cols = ['Park_Name', 'Intent', 'Outcome', 'Sex', 'AgeRange', 'Activity']
+
+data_clean[missing_cols] = data_clean[missing_cols].replace('Not Reported', np.nan)
+
+data_clean[missing_cols].isna().sum()
+```
 
 Next, I converted the 'Incident Date' column into datetime format.
 ```{python}
