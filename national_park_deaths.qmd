@@ -194,7 +194,7 @@ data_clean['Activity'] = data_clean['Activity'].replace({
 data_clean['Activity'].value_counts()
 ```
 
-Then, as observed in the initial analysis above, some columns contain missing values under different labels, such as "Not Reported" or "Undetermined". In this dataset, a dataset is not equivalent to a null. For example, an undetermined cause of death just means that they were unable to pinpoint what the cause was, and that itself is useful information. 
+Then, as observed in the initial analysis above, some columns contain missing values under different labels, such as "Not Reported" or "Undetermined". In this dataset, an "Undetermined" is not equivalent to a null. For example, an undetermined cause of death just means that they were unable to pinpoint what the cause was, and that itself is useful information. 
 
 Therefore, I decided to replace just the "Not Reported" values with nulls for consistency.
 ```{python}
@@ -297,7 +297,7 @@ g_1 = (
 g_1
 ```
 
-As shown above, the leading cause of death in national parks is Suicide, followed by Motor Vehicle Crash, and Drowning. 
+As shown above, the single leading cause of death in national parks is Suicide, followed by Motor Vehicle Crash, and Drowning. However, Medical deaths in this dataset are split across 3 categories. Put together, Medical causes would be the leading cause of death in national parks.
 
 2. Which national park has the highest number of deaths?
 

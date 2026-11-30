@@ -667,9 +667,9 @@ data_clean['Activity'].value_counts()
 
 Then, as observed in the initial analysis above, some columns contain
 missing values under different labels, such as “Not Reported” or
-“Undetermined”. In this dataset, a dataset is not equivalent to a null.
-For example, an undetermined cause of death just means that they were
-unable to pinpoint what the cause was, and that itself is useful
+“Undetermined”. In this dataset, an “Undetermined” is not equivalent to
+a null. For example, an undetermined cause of death just means that they
+were unable to pinpoint what the cause was, and that itself is useful
 information.
 
 Therefore, I decided to replace just the “Not Reported” values with
@@ -1055,8 +1055,10 @@ g_1
 src="national_park_deaths_files/figure-commonmark/cell-46-output-1.png"
 width="336" height="240" />
 
-As shown above, the leading cause of death in national parks is Suicide,
-followed by Motor Vehicle Crash, and Drowning.
+As shown above, the single leading cause of death in national parks is
+Suicide, followed by Motor Vehicle Crash, and Drowning. However, Medical
+deaths in this dataset are split across 3 categories. Put together,
+Medical causes would be the leading cause of death in national parks.
 
 2.  Which national park has the highest number of deaths?
 
@@ -1376,7 +1378,7 @@ print(fitted_model.summary())
     Model:                          Logit   Df Residuals:                     1995
     Method:                           MLE   Df Model:                            7
     Date:                Mon, 30 Nov 2026   Pseudo R-squ.:                  0.1969
-    Time:                        15:02:18   Log-Likelihood:                -835.61
+    Time:                        15:15:01   Log-Likelihood:                -835.61
     converged:                      False   LL-Null:                       -1040.4
     Covariance Type:            nonrobust   LLR p-value:                 2.019e-84
     =====================================================================================
@@ -1475,7 +1477,7 @@ print(fitted_model_2.summary())
     Model:                          Logit   Df Residuals:                     1955
     Method:                           MLE   Df Model:                            6
     Date:                Mon, 30 Nov 2026   Pseudo R-squ.:                  0.1891
-    Time:                        15:02:18   Log-Likelihood:                -835.61
+    Time:                        15:15:01   Log-Likelihood:                -835.61
     converged:                       True   LL-Null:                       -1030.4
     Covariance Type:            nonrobust   LLR p-value:                 4.654e-81
     =====================================================================================
