@@ -1,11 +1,13 @@
 ---
-title: "Final Project"
+title: "National Park Deaths Analysis"
 author: "Helena Tjahjadi"
-format: gfm
+format: 
+    gfm:
+        output-file: readme.md
 execute: 
-  warning: false
-  message: false
-  errors: false
+    warning: false
+    message: false
+    error: false
 jupyter: python3
 ---
 
@@ -13,12 +15,19 @@ jupyter: python3
 
 For this project, I will be using mortality data published by the National Park Service (NPS). The dataset contains information about reported deaths in national parks and other NPS sites from 2007 to February 2026.
 
+The questions I will be answering in this analysis are:
+
+1. What is the leading cause of death in national parks?
+2. Which national park has the highest number of deaths?
+3. What is the leading cause of death at each national park?
+4. Are people of a certain age group or sex more likely to die from medical related causes in national parks?
+
 # Data
 
 ```{python}
 import pandas as pd
 
-data = pd.read_csv("C:/Users/helen/Documents/01_Education/ND_MSBA/Mod_2.Data_Wrangling/Final_Project/Data.csv")
+data = pd.read_csv("nps_data.csv")
 
 data.head()
 ```
@@ -32,7 +41,7 @@ data.info()
 ```
 
 ```{python}
-data.describe
+data.describe()
 ```
 
 ```{python}
@@ -128,14 +137,6 @@ Finally, I wanted to examine the Incident Date column.
 data['Incident Date'].dtype
 ```
 
-```{python}
-data['Incident Date'].min()
-```
-
-```{python}
-data['Incident Date'].max()
-```
-
 Since the 'Incident Date' column is a string type, it will have to be converted into a datetime object during cleaning. 
 
 # Data Cleaning
@@ -197,6 +198,15 @@ data_clean['Activity'].value_counts()
 Next, I converted the 'Incident Date' column into datetime format.
 ```{python}
 data_clean['Incident_Date'] = pd.to_datetime(data_clean['Incident_Date'])
+
+data_clean['Incident_Date'].info()
+```
+```{python}
+data_clean['Incident_Date'].min()
+```
+
+```{python}
+data_clean['Incident_Date'].max()
 ```
 
 For ease of analysis, I also created 2 new columns representing the year and month extracted from the 'Incident Date' column.
@@ -213,10 +223,6 @@ data_clean.info()
 ```
 
 ```{python}
-data_clean.head()
-```
-
-```{python}
 data_clean['ID'].value_counts()
 ```
 I decided not to remove the potential duplicates we flagged earlier. This is because we don't have enough information on whether or not they are actual duplicate information, or if multiple people traveled and died together at the national parks. 
@@ -227,7 +233,7 @@ I decided not to remove the potential duplicates we flagged earlier. This is bec
 data_clean
 ```
 
-The online documentation for this dataset shares that the data from years 2014-2019 is the most recent and validated, which ensures the accuracy of the data. Therefore, my analysis will be focused on this time period. 
+The online documentation for this dataset shares that the data from years 2014-2019 is the most recently validated, which ensures the accuracy of the data. Therefore, my analysis will be focused on this time period. 
 
 ```{python}
 data_analysis = data_clean[
@@ -323,7 +329,7 @@ cause_per_park
 ```{python}
 cause_per_park.head(15)
 ```
-As seen above, the leading cause of death at Natchez Trace Parkway is Motor Vehicle Crash, and the leading cause of death atGolden Gate National Park is Suicide.
+As seen above, the leading cause of death at Natchez Trace Parkway is Motor Vehicle Crash, and the leading cause of death at Organ Pipe Cactus National Monument is undetermined.
 
 ```{python}
 lake_mead = cause_per_park[cause_per_park['Park_Name'] == 'Lake Mead National Recreation Area']
@@ -366,7 +372,7 @@ Next, I ran the logistic regression model to see if there is a relationship betw
 model = sm.formula.logit('Medical ~ AgeRange + Sex', data = data_analysis)
 fitted_model = model.fit()
 
-fitted_model.summary()
+print(fitted_model.summary())
 ```
 Immediately, I noticed the extraordinarily high standard errors for all AgeRange variables. This is likely an error, so I decided to investigate the AgeRange column further.
 
@@ -389,13 +395,15 @@ data_analysis_new['AgeRange'].value_counts()
 model_2 = sm.formula.logit('Medical ~ AgeRange + Sex', data = data_analysis_new)
 fitted_model_2 = model_2.fit()
 
-fitted_model_2.summary()
+print(fitted_model_2.summary())
 ```
 
 After rerunning the model without the 0-14 age range, we can see that the standard error problem from earlier is no longer present. 
 
-Additionally, we can see that as the age range goes up, the coefficients also increase. This means that older people are more likely to die from medical related causes in national parks.
+Because every row in this dataset is a death, the model does not tell us how likely someone is to die in a national park. Instead, it tells us how likely a death is to be medical-related, given the person's age range and sex. 
 
-As for sex, the coefficient for Male is positive, which means that males are more likely to die from medical related causes in national parks than females, but because the p value is fairly large (>0.05), this result is not statistically significant.
+We can see based on the regression coefficients that as the age range goes up, the coefficients also increase. This means that among people who died in parks, deaths of older people were much more likely to be medical related. 
 
-In conclusion, older people are more likely to die from medical causes, while sex doesn't have a big effect on the likelihood of dying from medical causes in national parks.
+As for sex, the coefficient for Male is positive, which means that male deaths may be more likely to be medical related. However, because the p value is fairly large (>0.05), this result is not statistically significant.
+
+In conclusion, among people aged 15 and older who died in national parks, age is a strong predictor of whether the death was medical-related. Generally,the older the person, the more likely their death was medical related. On the other hand, sex does not have a significant effect once age is taken into account.

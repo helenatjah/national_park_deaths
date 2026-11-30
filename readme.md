@@ -1,4 +1,4 @@
-# Final Project
+# National Park Deaths Analysis
 Helena Tjahjadi
 
 # Introduction
@@ -8,12 +8,20 @@ National Park Service (NPS). The dataset contains information about
 reported deaths in national parks and other NPS sites from 2007 to
 February 2026.
 
+The questions I will be answering in this analysis are:
+
+1.  What is the leading cause of death in national parks?
+2.  Which national park has the highest number of deaths?
+3.  What is the leading cause of death at each national park?
+4.  Are people of a certain age group or sex more likely to die from
+    medical related causes in national parks?
+
 # Data
 
 ``` python
 import pandas as pd
 
-data = pd.read_csv("C:/Users/helen/Documents/01_Education/ND_MSBA/Mod_2.Data_Wrangling/Final_Project/Data.csv")
+data = pd.read_csv("nps_data.csv")
 
 data.head()
 ```
@@ -71,62 +79,30 @@ data.info()
     memory usage: 920.7 KB
 
 ``` python
-data.describe
+data.describe()
 ```
 
-    <bound method NDFrame.describe of         ID Incident Date                                         Park Name  \
-    0     1654      1/1/2007              Glen Canyon National Recreation Area   
-    1     1812     1/22/2007              Golden Gate National Recreation Area   
-    2     1813     1/22/2007              Golden Gate National Recreation Area   
-    3      NaN     1/29/2007                             Natchez Trace Parkway   
-    4      NaN     1/29/2007                             Natchez Trace Parkway   
-    ...    ...           ...                                               ...   
-    4926   LNT     2/19/2026                        Grand Canyon National Park   
-    4927   LNT     2/19/2026                        Grand Canyon National Park   
-    4928   LNT     2/19/2026          New River Gorge National Park & Preserve   
-    4929   LNT     2/20/2026                Manassas National Battlefield Park   
-    4930   LNT     2/20/2026  Chickamauga & Chattanooga National Military Park   
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+&#10;    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+&#10;    .dataframe thead th {
+        text-align: right;
+    }
+</style>
 
-               Cause of Death  \
-    0            Undetermined   
-    1                Drowning   
-    2            Undetermined   
-    3     Motor Vehicle Crash   
-    4     Motor Vehicle Crash   
-    ...                   ...   
-    4926         Undetermined   
-    4927         Undetermined   
-    4928         Undetermined   
-    4929         Undetermined   
-    4930         Undetermined   
+|  | ID | Incident Date | Park Name | Cause of Death | Cause of Death Group \n(Used in the NPS Mortality Dashboard) | Intent | Outcome | Sex | AgeRange | Activity |
+|----|----|----|----|----|----|----|----|----|----|----|
+| count | 2235 | 4931 | 4931 | 4931 | 4931 | 4931 | 4931 | 4931 | 4931 | 4931 |
+| unique | 2021 | 3028 | 206 | 47 | 15 | 4 | 2 | 3 | 8 | 40 |
+| top | LNT | 6/14/2012 | Lake Mead National Recreation Area | Drowning | Drowning | Unintentional | Fatal Injury | Male | 65+ | Not Reported |
+| freq | 215 | 13 | 380 | 876 | 877 | 2746 | 3580 | 3667 | 862 | 962 |
 
-         Cause of Death Group \n(Used in the NPS Mortality Dashboard)   \
-    0                                          Undetermined              
-    1                                              Drowning              
-    2                                          Undetermined              
-    3                                   Motor Vehicle Crash              
-    4                                   Motor Vehicle Crash              
-    ...                                                 ...              
-    4926                                       Undetermined              
-    4927                                       Undetermined              
-    4928                                       Undetermined              
-    4929                                       Undetermined              
-    4930                                       Undetermined              
-
-                 Intent       Outcome           Sex      AgeRange        Activity  
-    0      Undetermined  Fatal injury          Male           65+    Not Reported  
-    1     Unintentional  Fatal injury          Male  Not Reported  Vessel Related  
-    2      Undetermined  Fatal injury          Male  Not Reported  Vessel Related  
-    3     Unintentional  Fatal injury        Female         15-24        Driving   
-    4     Unintentional  Fatal injury        Female         45-54        Driving   
-    ...             ...           ...           ...           ...             ...  
-    4926   Undetermined  Fatal Injury          Male         25-34    Not Reported  
-    4927   Undetermined  Fatal Injury  Not Reported  Not Reported    Not Reported  
-    4928   Undetermined  Fatal Injury  Not Reported  Not Reported    Not Reported  
-    4929   Undetermined  Fatal Injury  Not Reported  Not Reported    Not Reported  
-    4930   Undetermined  Fatal Injury        Female  Not Reported    Not Reported  
-
-    [4931 rows x 10 columns]>
+</div>
 
 ``` python
 data.isna().sum()
@@ -508,18 +484,6 @@ data['Incident Date'].dtype
 
     <StringDtype(na_value=nan)>
 
-``` python
-data['Incident Date'].min()
-```
-
-    '1/1/2007'
-
-``` python
-data['Incident Date'].max()
-```
-
-    '9/9/2025'
-
 Since the ‘Incident Date’ column is a string type, it will have to be
 converted into a datetime object during cleaning.
 
@@ -705,7 +669,30 @@ Next, I converted the ‘Incident Date’ column into datetime format.
 
 ``` python
 data_clean['Incident_Date'] = pd.to_datetime(data_clean['Incident_Date'])
+
+data_clean['Incident_Date'].info()
 ```
+
+    <class 'pandas.Series'>
+    RangeIndex: 4931 entries, 0 to 4930
+    Series name: Incident_Date
+    Non-Null Count  Dtype         
+    --------------  -----         
+    4931 non-null   datetime64[us]
+    dtypes: datetime64[us](1)
+    memory usage: 38.7 KB
+
+``` python
+data_clean['Incident_Date'].min()
+```
+
+    Timestamp('2007-01-01 00:00:00')
+
+``` python
+data_clean['Incident_Date'].max()
+```
+
+    Timestamp('2026-02-20 00:00:00')
 
 For ease of analysis, I also created 2 new columns representing the year
 and month extracted from the ‘Incident Date’ column.
@@ -764,33 +751,6 @@ data_clean.info()
      11  Month                 4931 non-null   int32         
     dtypes: datetime64[us](1), int32(2), str(9)
     memory usage: 918.7 KB
-
-``` python
-data_clean.head()
-```
-
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-&#10;    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-&#10;    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-
-|  | ID | Incident_Date | Park_Name | Cause_of_Death | Cause_of_Death_Group | Intent | Outcome | Sex | AgeRange | Activity | Year | Month |
-|----|----|----|----|----|----|----|----|----|----|----|----|----|
-| 0 | 1654 | 2007-01-01 | Glen Canyon National Recreation Area | Undetermined | Undetermined | Undetermined | Fatal Injury | Male | 65+ | Not Reported | 2007 | 1 |
-| 1 | 1812 | 2007-01-22 | Golden Gate National Recreation Area | Drowning | Drowning | Unintentional | Fatal Injury | Male | Not Reported | Vessel Related | 2007 | 1 |
-| 2 | 1813 | 2007-01-22 | Golden Gate National Recreation Area | Undetermined | Undetermined | Undetermined | Fatal Injury | Male | Not Reported | Vessel Related | 2007 | 1 |
-| 3 | NaN | 2007-01-29 | Natchez Trace Parkway | Motor Vehicle Crash | Motor Vehicle Crash | Unintentional | Fatal Injury | Female | 15-24 | Driving | 2007 | 1 |
-| 4 | NaN | 2007-01-29 | Natchez Trace Parkway | Motor Vehicle Crash | Motor Vehicle Crash | Unintentional | Fatal Injury | Female | 45-54 | Driving | 2007 | 1 |
-
-</div>
 
 ``` python
 data_clean['ID'].value_counts()
@@ -852,7 +812,7 @@ data_clean
 </div>
 
 The online documentation for this dataset shares that the data from
-years 2014-2019 is the most recent and validated, which ensures the
+years 2014-2019 is the most recently validated, which ensures the
 accuracy of the data. Therefore, my analysis will be focused on this
 time period.
 
@@ -1063,7 +1023,8 @@ g_1 = (
 g_1
 ```
 
-<img src="wrangling.final_files/figure-commonmark/cell-46-output-1.png"
+<img
+src="national_park_deaths_files/figure-commonmark/cell-45-output-1.png"
 width="336" height="240" />
 
 As shown above, the leading cause of death in national parks is Suicide,
@@ -1141,7 +1102,8 @@ g_2 = (
 g_2
 ```
 
-<img src="wrangling.final_files/figure-commonmark/cell-49-output-1.png"
+<img
+src="national_park_deaths_files/figure-commonmark/cell-48-output-1.png"
 width="336" height="240" />
 
 Lake Mead National Recreation Area, Grand Canyon National Park, and
@@ -1259,8 +1221,8 @@ cause_per_park.head(15)
 </div>
 
 As seen above, the leading cause of death at Natchez Trace Parkway is
-Motor Vehicle Crash, and the leading cause of death atGolden Gate
-National Park is Suicide.
+Motor Vehicle Crash, and the leading cause of death at Organ Pipe Cactus
+National Monument is undetermined.
 
 ``` python
 lake_mead = cause_per_park[cause_per_park['Park_Name'] == 'Lake Mead National Recreation Area']
@@ -1374,12 +1336,35 @@ relationship between age range and sex with medical related deaths.
 model = sm.formula.logit('Medical ~ AgeRange + Sex', data = data_analysis)
 fitted_model = model.fit()
 
-fitted_model.summary()
+print(fitted_model.summary())
 ```
 
     Warning: Maximum number of iterations has been exceeded.
              Current function value: 0.404525
              Iterations: 35
+                               Logit Regression Results                           
+    ==============================================================================
+    Dep. Variable:                Medical   No. Observations:                 2149
+    Model:                          Logit   Df Residuals:                     2139
+    Method:                           MLE   Df Model:                            9
+    Date:                Mon, 30 Nov 2026   Pseudo R-squ.:                  0.2000
+    Time:                        14:39:15   Log-Likelihood:                -869.32
+    converged:                      False   LL-Null:                       -1086.6
+    Covariance Type:            nonrobust   LLR p-value:                 5.551e-88
+    ============================================================================================
+                                   coef    std err          z      P>|z|      [0.025      0.975]
+    --------------------------------------------------------------------------------------------
+    Intercept                  -19.9815   3221.191     -0.006      0.995   -6333.399    6293.436
+    AgeRange[T.15-24]           15.2722   3221.191      0.005      0.996   -6298.146    6328.690
+    AgeRange[T.25-34]           16.4069   3221.191      0.005      0.996   -6297.011    6329.825
+    AgeRange[T.35-44]           17.6962   3221.191      0.005      0.996   -6295.722    6331.114
+    AgeRange[T.45-54]           18.5093   3221.191      0.006      0.995   -6294.909    6331.927
+    AgeRange[T.55-64]           19.1251   3221.191      0.006      0.995   -6294.293    6332.543
+    AgeRange[T.65+]             19.7406   3221.191      0.006      0.995   -6293.677    6333.158
+    AgeRange[T.Not Reported]    17.1880   3221.191      0.005      0.996   -6296.230    6330.606
+    Sex[T.Male]                  0.1612      0.155      1.039      0.299      -0.143       0.465
+    Sex[T.Not Reported]         -0.1243      0.835     -0.149      0.882      -1.761       1.512
+    ============================================================================================
 
 Immediately, I noticed the extraordinarily high standard errors for all
 AgeRange variables. This is likely an error, so I decided to investigate
@@ -1455,25 +1440,55 @@ data_analysis_new['AgeRange'].value_counts()
 model_2 = sm.formula.logit('Medical ~ AgeRange + Sex', data = data_analysis_new)
 fitted_model_2 = model_2.fit()
 
-fitted_model_2.summary()
+print(fitted_model_2.summary())
 ```
 
     Optimization terminated successfully.
              Current function value: 0.412393
              Iterations 9
+                               Logit Regression Results                           
+    ==============================================================================
+    Dep. Variable:                Medical   No. Observations:                 2108
+    Model:                          Logit   Df Residuals:                     2099
+    Method:                           MLE   Df Model:                            8
+    Date:                Mon, 30 Nov 2026   Pseudo R-squ.:                  0.1930
+    Time:                        14:39:16   Log-Likelihood:                -869.32
+    converged:                       True   LL-Null:                       -1077.2
+    Covariance Type:            nonrobust   LLR p-value:                 8.077e-85
+    ============================================================================================
+                                   coef    std err          z      P>|z|      [0.025      0.975]
+    --------------------------------------------------------------------------------------------
+    Intercept                   -4.7092      0.595     -7.915      0.000      -5.875      -3.543
+    AgeRange[T.25-34]            1.1347      0.672      1.689      0.091      -0.182       2.452
+    AgeRange[T.35-44]            2.4240      0.615      3.942      0.000       1.219       3.629
+    AgeRange[T.45-54]            3.2370      0.597      5.424      0.000       2.067       4.407
+    AgeRange[T.55-64]            3.8529      0.591      6.521      0.000       2.695       5.011
+    AgeRange[T.65+]              4.4683      0.588      7.595      0.000       3.315       5.621
+    AgeRange[T.Not Reported]     1.9157      0.700      2.738      0.006       0.544       3.287
+    Sex[T.Male]                  0.1612      0.155      1.039      0.299      -0.143       0.465
+    Sex[T.Not Reported]         -0.1243      0.835     -0.149      0.882      -1.761       1.512
+    ============================================================================================
 
 After rerunning the model without the 0-14 age range, we can see that
 the standard error problem from earlier is no longer present.
 
-Additionally, we can see that as the age range goes up, the coefficients
-also increase. This means that older people are more likely to die from
-medical related causes in national parks.
+Because every row in this dataset is a death, the model does not tell us
+how likely someone is to die in a national park. Instead, it tells us
+how likely a death is to be medical-related, given the person’s age
+range and sex.
 
-As for sex, the coefficient for Male is positive, which means that males
-are more likely to die from medical related causes in national parks
-than females, but because the p value is fairly large (\>0.05), this
-result is not statistically significant.
+We can see based on the regression coefficients that as the age range
+goes up, the coefficients also increase. This means that among people
+who died in parks, deaths of older people were much more likely to be
+medical related.
 
-In conclusion, older people are more likely to die from medical causes,
-while sex doesn’t have a big effect on the likelihood of dying from
-medical causes in national parks.
+As for sex, the coefficient for Male is positive, which means that male
+deaths may be more likely to be medical related. However, because the p
+value is fairly large (\>0.05), this result is not statistically
+significant.
+
+In conclusion, among people aged 15 and older who died in national
+parks, age is a strong predictor of whether the death was
+medical-related. Generally,the older the person, the more likely their
+death was medical related. On the other hand, sex does not have a
+significant effect once age is taken into account.
